@@ -1,0 +1,166 @@
+/* Five cinematic event scenes. Each has its own light temperature,
+   reveal geometry and typography placement — deliberately not five cards. */
+
+.event-scene {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  overflow: clip;
+  padding: calc(var(--pad-t) + 90px) clamp(20px, 6vw, 70px) calc(var(--pad-b) + 90px);
+  isolation: isolate;
+}
+
+/* full-bleed photographic layer, moved by scroll */
+.event-media { position: absolute; inset: -8% 0; z-index: -3; }
+.event-media img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, center 35%); }
+
+/* the coloured light each ceremony lives in */
+.event-tint { position: absolute; inset: 0; z-index: -2; pointer-events: none; mix-blend-mode: multiply; }
+.event-shade {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(5,4,5,.86) 0%, rgba(5,4,5,.34) 34%, rgba(5,4,5,.46) 62%, rgba(5,4,5,.94) 100%),
+    radial-gradient(ellipse at 50% 46%, transparent 30%, rgba(5,4,5,.7) 92%);
+}
+
+.event-inner { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; width: 100%; }
+.event-copy { max-width: 34rem; }
+.event-scene.align-right .event-copy { margin-left: auto; text-align: right; }
+.event-scene.align-center .event-copy { margin-inline: auto; text-align: center; }
+
+.event-index {
+  font-family: var(--serif); font-size: clamp(2.6rem, 11vw, 5.4rem); line-height: 1;
+  letter-spacing: .1em; color: rgba(255,248,238,.16); margin: 0 0 .1em;
+}
+.event-title {
+  font-family: var(--serif); font-weight: 400; margin: 0;
+  font-size: clamp(2rem, 9vw, 4.6rem); letter-spacing: .16em; color: var(--ivory-bright);
+  text-shadow: 0 2px 40px rgba(5,4,5,.9);
+}
+.event-native {
+  display: block; margin-top: .3em; font-family: var(--deva);
+  font-size: clamp(1rem, 4.4vw, 1.8rem); letter-spacing: .02em; color: var(--gold-light);
+}
+.event-lede {
+  margin: 22px 0 0; font-family: var(--editorial); font-size: clamp(1.02rem, 3.4vw, 1.3rem);
+  line-height: 1.85; color: rgba(243,231,207,.88); max-width: 40ch;
+}
+.event-scene.align-right .event-lede { margin-left: auto; }
+.event-scene.align-center .event-lede { margin-inline: auto; }
+
+.event-meta {
+  margin-top: 26px; display: flex; flex-wrap: wrap; gap: 10px 26px;
+  font-size: .62rem; letter-spacing: .24em; text-transform: uppercase; color: var(--gold);
+}
+.event-scene.align-right .event-meta { justify-content: flex-end; }
+.event-scene.align-center .event-meta { justify-content: center; }
+.pending { font-style: italic; text-transform: none; letter-spacing: .06em; color: rgba(255,248,238,.62); }
+.event-meta span { text-shadow: 0 1px 12px rgba(5,4,5,.95); }
+
+.event-acts { margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; }
+.event-scene.align-right .event-acts { justify-content: flex-end; }
+.event-scene.align-center .event-acts { justify-content: center; }
+
+.event-hair { height: 1px; width: 0; background: var(--gold); opacity: .8; margin: 24px 0; transition: width 1.5s var(--ease) .35s; }
+.event-scene.align-right .event-hair { margin-left: auto; }
+.event-scene.align-center .event-hair { margin-inline: auto; }
+.in .event-hair { width: 110px; }
+
+/* --- per-ceremony light --- */
+.ev-haldi .event-tint { background: radial-gradient(ellipse at 50% 30%, rgba(242,194,48,.34), rgba(120,70,10,.5) 70%); }
+.ev-mehndi .event-tint { background: radial-gradient(ellipse at 40% 40%, rgba(47,107,58,.32), rgba(18,46,24,.62) 72%); }
+.ev-sangeet .event-tint { background: radial-gradient(ellipse at 60% 40%, rgba(196,50,126,.28), rgba(60,10,38,.6) 72%); }
+.ev-reception .event-tint { background: radial-gradient(ellipse at 50% 38%, rgba(230,200,155,.26), rgba(70,40,20,.5) 74%); }
+.ev-vivah .event-tint { background: radial-gradient(ellipse at 50% 34%, rgba(198,161,91,.24), rgba(80,16,28,.62) 72%); }
+
+/* --- per-ceremony reveal geometry --- */
+.ev-haldi .event-media { clip-path: inset(100% 0 0 0); transition: clip-path 1.8s var(--ease); }
+.ev-haldi.in .event-media { clip-path: inset(0 0 0 0); }
+
+.ev-mehndi .event-media { clip-path: inset(0 100% 0 0); transition: clip-path 1.9s var(--ease); }
+.ev-mehndi.in .event-media { clip-path: inset(0 0 0 0); }
+
+.ev-sangeet .event-media { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); transition: clip-path 1.5s var(--ease-soft); }
+.ev-sangeet.in .event-media { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+
+.ev-reception .event-media { opacity: 0; transform: scale(1.12); transition: opacity 2s var(--ease), transform 3.4s var(--ease); }
+.ev-reception.in .event-media { opacity: 1; transform: scale(1); }
+
+.ev-vivah .event-media { opacity: 0; transform: scale(1.18); transition: opacity 2.4s var(--ease), transform 5s var(--ease); }
+.ev-vivah.in .event-media { opacity: 1; transform: scale(1); }
+
+/* --- atmosphere layers --- */
+.ev-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+
+/* falling marigold / petal specks (Haldi, Vivah) */
+.petal {
+  position: absolute; top: -6%; border-radius: 60% 40% 55% 45%;
+  opacity: 0; animation: fall linear infinite;
+}
+@keyframes fall {
+  0% { opacity: 0; transform: translate3d(0, -10vh, 0) rotate(0deg); }
+  10% { opacity: .85; }
+  90% { opacity: .35; }
+  100% { opacity: 0; transform: translate3d(var(--dx, 30px), 110vh, 0) rotate(420deg); }
+}
+
+/* lantern breathing glow (Mehndi) */
+.lantern {
+  position: absolute; border-radius: 50%; mix-blend-mode: screen;
+  background: radial-gradient(circle, rgba(255,214,130,.5), transparent 68%);
+  animation: lanternPulse var(--dur, 6s) var(--ease-soft) infinite;
+}
+@keyframes lanternPulse { 0%, 100% { opacity: .35; transform: scale(.9); } 50% { opacity: .85; transform: scale(1.08); } }
+
+/* stage light sweep (Sangeet) */
+.stage-sweep { position: absolute; inset: -20% -40%; mix-blend-mode: screen; }
+.stage-sweep i {
+  position: absolute; top: 0; bottom: 0; width: 16%; transform: skewX(-14deg); filter: blur(10px);
+  background: linear-gradient(90deg, transparent, rgba(255,210,245,.4), transparent);
+  animation: stagePan var(--dur, 7s) var(--ease-soft) infinite;
+}
+@keyframes stagePan { 0% { left: -20%; } 50% { left: 105%; } 100% { left: -20%; } }
+
+/* chandelier bokeh (Reception) */
+.bokeh {
+  position: absolute; border-radius: 50%; mix-blend-mode: screen; filter: blur(6px);
+  background: radial-gradient(circle, rgba(255,240,210,.55), transparent 70%);
+  animation: bokehDrift var(--dur, 14s) var(--ease-soft) infinite alternate;
+}
+@keyframes bokehDrift { from { transform: translate3d(0,0,0) scale(.9); opacity: .3; } to { transform: translate3d(var(--dx, 26px), var(--dy, -22px), 0) scale(1.15); opacity: .75; } }
+
+/* divine rays (Vivah) */
+.divine-rays {
+  position: absolute; left: 50%; top: -30%; width: 160%; aspect-ratio: 1;
+  transform: translateX(-50%); mix-blend-mode: screen; opacity: .5; filter: blur(9px);
+  background: conic-gradient(from 160deg,
+    transparent 0deg 8deg, rgba(255,232,178,.22) 8deg 11deg, transparent 11deg 26deg,
+    rgba(255,232,178,.16) 26deg 29deg, transparent 29deg 44deg);
+  animation: spin 160s linear infinite;
+}
+
+/* transition band between ceremonies */
+.event-bridge { position: relative; height: clamp(90px, 16vh, 190px); overflow: clip; }
+.event-bridge::before { content: ""; position: absolute; inset: 0; }
+.bridge-haldi::before { background: linear-gradient(180deg, rgba(5,4,5,.96), rgba(120,80,12,.28), rgba(5,4,5,.96)); }
+.bridge-mehndi::before { background: linear-gradient(180deg, rgba(5,4,5,.96), rgba(28,72,38,.3), rgba(5,4,5,.96)); }
+.bridge-sangeet::before { background: linear-gradient(180deg, rgba(5,4,5,.96), rgba(120,24,78,.3), rgba(5,4,5,.96)); }
+.bridge-reception::before { background: linear-gradient(180deg, rgba(5,4,5,.96), rgba(150,120,70,.28), rgba(5,4,5,.96)); }
+
+@media (max-width: 720px) {
+  /* On a phone the photograph is portrait and the couple sit low-centre,
+     so the copy moves to the bottom rather than across their faces. */
+  .event-scene { min-height: 100svh; align-items: end; }
+  .event-shade {
+    background:
+      linear-gradient(180deg, rgba(5,4,5,.72) 0%, rgba(5,4,5,.18) 26%, rgba(5,4,5,.72) 62%, rgba(5,4,5,.97) 100%),
+      radial-gradient(ellipse at 50% 40%, transparent 26%, rgba(5,4,5,.6) 92%);
+  }
+  .event-index { font-size: clamp(2rem, 8vw, 3rem); }
+  .event-lede { font-size: 1rem; line-height: 1.75; }
+  .event-scene.align-right .event-copy { margin-left: 0; text-align: left; }
+  .event-scene.align-right .event-meta, .event-scene.align-right .event-acts { justify-content: flex-start; }
+  .event-scene.align-right .event-hair { margin-left: 0; }
+  .event-scene.align-right .event-lede { margin-left: 0; }
+}

@@ -1,0 +1,383 @@
+/* ===========================================================================
+ * ULTRA-LUXURY PALACE BORDERS, LIGHTBOX, AI ASSISTANT, QR PASS & ADMIN PANEL
+ * ========================================================================= */
+
+/* Palace ornamental dividers & metallic gold text */
+.gold-metallic-text {
+  background: var(--gold-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.palace-card {
+  position: relative;
+  border: 1px solid var(--glass-border);
+  background: var(--royal-surface);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--luxury-shadow);
+  padding: clamp(22px, 4.5vw, 42px);
+}
+.palace-card::before,
+.palace-card::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--champagne-gold);
+  border-style: solid;
+  pointer-events: none;
+  opacity: 0.7;
+}
+.palace-card::before {
+  top: 6px;
+  left: 6px;
+  border-width: 1px 0 0 1px;
+}
+.palace-card::after {
+  bottom: 6px;
+  right: 6px;
+  border-width: 0 1px 1px 0;
+}
+
+.palace-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 28px auto;
+  max-width: 360px;
+}
+.palace-divider::before,
+.palace-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--champagne-gold), transparent);
+  opacity: 0.55;
+}
+.palace-divider svg {
+  width: 18px;
+  height: 18px;
+  fill: var(--champagne-gold);
+}
+
+/* Dress code badge on Event Scenes */
+.event-dresscode {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid rgba(214, 184, 117, 0.34);
+  background: rgba(8, 7, 6, 0.55);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--champagne-gold);
+}
+
+/* Gallery Category Filters & Full-Screen Lightbox */
+.gal-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 34px;
+}
+.gal-item-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  cursor: zoom-in;
+}
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 240;
+  background: rgba(8, 7, 6, 0.96);
+  backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: fadeUp 0.35s var(--ease);
+}
+.lightbox-img-wrap {
+  max-width: min(1040px, 92vw);
+  max-height: 76vh;
+  border: 1px solid rgba(214, 184, 117, 0.4);
+  overflow: hidden;
+  background: #080706;
+}
+.lightbox-img-wrap img {
+  max-height: 74vh;
+  width: auto;
+  margin: 0 auto;
+  object-fit: contain;
+}
+.lightbox-bar {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* QR Code Pass Box inside Invitation & Welcome */
+.qr-pass-box {
+  margin: 24px auto 0;
+  padding: 18px;
+  max-width: 240px;
+  border: 1px solid rgba(214, 184, 117, 0.45);
+  background: rgba(8, 7, 6, 0.85);
+  text-align: center;
+}
+.qr-svg-wrap {
+  width: 156px;
+  height: 156px;
+  margin: 0 auto 10px;
+  padding: 8px;
+  background: #F5F0E6;
+  border: 1px solid var(--champagne-gold);
+}
+.qr-svg-wrap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Floating AI Wedding Assistant (Bottom-Left so it never overlaps MusicPlayer on Bottom-Right) */
+.ai-dock {
+  position: fixed;
+  left: clamp(12px, 3vw, 26px);
+  bottom: calc(var(--pad-b) + 16px);
+  z-index: 115;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.ai-fab {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 184, 117, 0.55);
+  background: linear-gradient(135deg, rgba(58, 16, 27, 0.94), rgba(8, 7, 6, 0.96));
+  color: var(--ivory-bright);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.68);
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  transition: transform 0.3s var(--ease), border-color 0.3s;
+}
+.ai-fab:hover {
+  border-color: var(--champagne-gold);
+  transform: translateY(-2px);
+}
+.ai-fab svg {
+  width: 17px;
+  height: 17px;
+  fill: var(--champagne-gold);
+}
+.ai-panel {
+  width: min(370px, 90vw);
+  height: min(510px, 76vh);
+  border: 1px solid rgba(214, 184, 117, 0.42);
+  background: rgba(8, 7, 6, 0.96);
+  backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+  animation: fadeUp 0.35s var(--ease);
+}
+.ai-head {
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(214, 184, 117, 0.22);
+  background: linear-gradient(90deg, rgba(58, 16, 27, 0.75), rgba(8, 7, 6, 0.9));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ai-head-title {
+  font-family: var(--serif);
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  color: var(--champagne-gold);
+}
+.ai-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ai-bubble {
+  padding: 10px 13px;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  border: 1px solid rgba(214, 184, 117, 0.2);
+  max-width: 88%;
+}
+.ai-bubble.bot {
+  align-self: flex-start;
+  background: rgba(58, 16, 27, 0.38);
+  color: var(--ivory-bright);
+}
+.ai-bubble.user {
+  align-self: flex-end;
+  background: rgba(214, 184, 117, 0.16);
+  color: var(--ivory-bright);
+  border-color: rgba(214, 184, 117, 0.45);
+}
+.ai-quick {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 12px;
+  border-top: 1px solid rgba(214, 184, 117, 0.12);
+}
+.ai-quick button {
+  white-space: nowrap;
+  padding: 5px 10px;
+  font-size: 0.56rem;
+  letter-spacing: 0.12em;
+  border: 1px solid rgba(214, 184, 117, 0.28);
+  color: var(--champagne-gold);
+}
+.ai-input-row {
+  display: flex;
+  border-top: 1px solid rgba(214, 184, 117, 0.24);
+}
+.ai-input-row input {
+  flex: 1;
+  padding: 11px 12px;
+  background: transparent;
+  border: 0;
+  color: var(--ivory-bright);
+  font-size: 0.84rem;
+}
+.ai-input-row input:focus {
+  outline: none;
+}
+.ai-input-row button {
+  padding: 0 16px;
+  color: var(--champagne-gold);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  border-left: 1px solid rgba(214, 184, 117, 0.22);
+}
+
+/* Admin Control Panel & Check-in Portal Layout */
+.admin-shell {
+  min-height: 100svh;
+  background: var(--royal-black);
+  color: var(--ivory-luxury);
+  display: grid;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 960px) {
+  .admin-shell {
+    grid-template-columns: 260px 1fr;
+  }
+}
+.admin-sidebar {
+  border-right: 1px solid rgba(214, 184, 117, 0.2);
+  background: linear-gradient(180deg, #16070B 0%, #080706 100%);
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.admin-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--warm-cream);
+  border: 1px solid transparent;
+  transition: 0.25s;
+}
+.admin-nav-btn:hover,
+.admin-nav-btn.active {
+  border-color: rgba(214, 184, 117, 0.45);
+  background: rgba(58, 16, 27, 0.55);
+  color: var(--champagne-gold);
+}
+.admin-main {
+  padding: clamp(18px, 3.5vw, 38px);
+  overflow-x: auto;
+}
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.kpi-card {
+  padding: 18px;
+  border: 1px solid rgba(214, 184, 117, 0.26);
+  background: linear-gradient(180deg, rgba(58, 16, 27, 0.42), rgba(8, 7, 6, 0.85));
+}
+.kpi-card .k-lbl {
+  font-size: 0.56rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--antique-gold);
+}
+.kpi-card .k-val {
+  margin-top: 8px;
+  font-family: var(--serif);
+  font-size: 1.9rem;
+  color: var(--ivory-luxury);
+}
+.luxury-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+.luxury-table th,
+.luxury-table td {
+  padding: 11px 12px;
+  text-align: left;
+  border-bottom: 1px solid rgba(214, 184, 117, 0.15);
+}
+.luxury-table th {
+  font-size: 0.58rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--champagne-gold);
+  background: rgba(58, 16, 27, 0.35);
+}
+.badge {
+  display: inline-block;
+  padding: 3px 8px;
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border: 1px solid rgba(214, 184, 117, 0.35);
+}
+.badge.ok {
+  color: #9AE6B4;
+  border-color: rgba(154, 230, 180, 0.4);
+}
+.badge.warn {
+  color: #FBD38D;
+  border-color: rgba(251, 211, 141, 0.4);
+}
+.badge.err {
+  color: #FEB2B2;
+  border-color: rgba(254, 178, 178, 0.4);
+}

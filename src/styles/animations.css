@@ -1,0 +1,404 @@
+/* ==========================================================================
+   MOTION CHOREOGRAPHY, ATMOSPHERIC EFFECTS & REDUCED MOTION SAFEGUARDS
+   ========================================================================== */
+
+/* Ambient Vertical Golden Beam */
+.beam {
+  position: fixed;
+  top: -10vh;
+  left: 50%;
+  width: 110px;
+  height: 120vh;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 1.8s var(--ease);
+}
+
+.beam.on {
+  opacity: 0.72;
+}
+
+.beam.dim {
+  opacity: 0.25;
+}
+
+.beam::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(235, 208, 142, 0) 0%,
+    rgba(235, 208, 142, 0.26) 25%,
+    rgba(255, 245, 212, 0.34) 50%,
+    rgba(235, 208, 142, 0.22) 78%,
+    rgba(235, 208, 142, 0) 100%
+  );
+  filter: blur(36px);
+  animation: beamPulse 7.5s var(--ease-soft) infinite;
+}
+
+@keyframes beamPulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+/* Rising Golden Motes */
+.dust {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.mote {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff7d4 0%, rgba(212, 168, 83, 0.2) 70%, transparent 100%);
+  opacity: 0;
+  animation: moteRise linear infinite;
+}
+
+@keyframes moteRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.7);
+  }
+  15% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx, 18px), -95vh, 0) scale(1.25);
+  }
+}
+
+/* Scroll-triggered Reveal Choreography */
+[data-anim] {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 0.95s var(--ease),
+    transform 0.95s var(--ease),
+    clip-path 1.15s var(--ease);
+}
+
+[data-anim='zoom'] {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+[data-anim='mask'] {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 18% 0);
+}
+
+.in[data-anim] {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 0 0);
+}
+
+[data-delay='1'] { transition-delay: 0.1s; }
+[data-delay='2'] { transition-delay: 0.2s; }
+[data-delay='3'] { transition-delay: 0.3s; }
+[data-delay='4'] { transition-delay: 0.4s; }
+[data-delay='5'] { transition-delay: 0.5s; }
+
+/* Animated Gold Hairline Sweep */
+.gold-line {
+  height: 1.5px;
+  width: 0;
+  margin: 14px 0;
+  background: linear-gradient(90deg, transparent, var(--gold-primary), transparent);
+  transition: width 1.2s var(--ease) 0.25s;
+}
+
+.gold-line--centered {
+  margin-inline: auto;
+}
+
+.in .gold-line,
+.gold-line.in {
+  width: min(140px, 55%);
+}
+
+/* Metallic Gold Text Shimmer */
+.hero-name-shimmer {
+  background: linear-gradient(
+    115deg,
+    #6a1019 18%,
+    #9f6a29 40%,
+    #74121d 52%,
+    #b67b32 68%,
+    #6a1019 88%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldTextShimmer 6.5s linear infinite;
+}
+
+@keyframes goldTextShimmer {
+  to {
+    background-position: 220% center;
+  }
+}
+
+/* Button Hover Light Sweep */
+.btn-shimmer-hover {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s var(--ease), box-shadow 0.3s var(--ease);
+}
+
+.btn-shimmer-hover::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -65%;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 248, 224, 0.36), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.65s var(--ease);
+  pointer-events: none;
+}
+
+.btn-shimmer-hover:hover {
+  transform: translateY(-2px);
+}
+
+.btn-shimmer-hover:hover::after {
+  left: 130%;
+}
+
+.btn-shimmer-hover:active {
+  transform: scale(0.98);
+}
+
+/* Candle Flame Flicker */
+.candle-flame {
+  transform-origin: center bottom;
+  animation: candleFlicker 2.4s var(--ease-soft) infinite alternate;
+}
+
+.candle-flame--alt {
+  animation-duration: 1.9s;
+}
+
+.candle-halo {
+  animation: haloBreath 3.2s var(--ease-soft) infinite alternate;
+}
+
+.candle-halo--alt {
+  animation-duration: 2.6s;
+}
+
+@keyframes candleFlicker {
+  0% { transform: scaleY(0.94) rotate(-1.5deg); opacity: 0.9; }
+  100% { transform: scaleY(1.08) rotate(1.5deg); opacity: 1; }
+}
+
+@keyframes haloBreath {
+  0% { opacity: 0.6; transform: scale(0.95); }
+  100% { opacity: 1; transform: scale(1.08); }
+}
+
+/* Ceremony Atmospheres */
+.ev-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.lantern {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(235, 200, 118, 0.38), transparent 70%);
+  animation: lanternGlow 5.5s var(--ease-soft) infinite;
+}
+
+.lantern--1 { top: -18px; left: 8%; }
+.lantern--2 { top: 12%; right: 6%; animation-delay: -2s; }
+.lantern--3 { bottom: 10%; left: 12%; animation-delay: -3.5s; }
+
+@keyframes lanternGlow {
+  0%, 100% { opacity: 0.35; transform: scale(0.9); }
+  50% { opacity: 0.85; transform: scale(1.1); }
+}
+
+.marigold-petal {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 6px;
+  border-radius: 65% 35% 60% 40%;
+  background: linear-gradient(135deg, #ffcf4d, #df8d16);
+  opacity: 0;
+  animation: petalFall linear infinite;
+}
+
+.jasmine-petal {
+  position: absolute;
+  top: -12px;
+  width: 7px;
+  height: 5px;
+  border-radius: 70% 30% 65% 35%;
+  background: linear-gradient(135deg, #fffdf5, #d5e6c5);
+  opacity: 0;
+  animation: petalFall linear infinite;
+}
+
+.haldi-sun-wash {
+  position: absolute;
+  top: -15%;
+  left: 50%;
+  width: 120%;
+  height: 55%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle at 50% 10%, rgba(255, 224, 102, 0.34), transparent 72%);
+  pointer-events: none;
+}
+
+.sangeet-sparkle {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8dc 0%, #f2b7ff 48%, transparent 100%);
+  animation: sangeetTwinkle 2.6s var(--ease-soft) infinite alternate;
+}
+
+@keyframes sangeetTwinkle {
+  0% { opacity: 0.15; transform: scale(0.7); }
+  100% { opacity: 0.9; transform: scale(1.45); }
+}
+
+@keyframes petalFall {
+  0% { opacity: 0; transform: translate3d(0, -10px, 0) rotate(0deg); }
+  14% { opacity: 0.72; }
+  85% { opacity: 0.32; }
+  100% { opacity: 0; transform: translate3d(var(--dx, 24px), 360px, 0) rotate(320deg); }
+}
+
+.stage-sweep {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.stage-sweep i {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: -30%;
+  width: 24%;
+  transform: skewX(-16deg);
+  background: linear-gradient(90deg, transparent, rgba(235, 190, 145, 0.24), transparent);
+  animation: stagePan 7s var(--ease-soft) infinite;
+}
+
+.stage-sweep--alt i {
+  animation-duration: 9.5s;
+  animation-delay: -3.5s;
+}
+
+@keyframes stagePan {
+  0% { left: -30%; }
+  50% { left: 115%; }
+  100% { left: -30%; }
+}
+
+.divine-rays {
+  position: absolute;
+  left: 50%;
+  top: -45%;
+  width: 140%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  opacity: 0.32;
+  background: conic-gradient(
+    from 165deg,
+    transparent 0deg 10deg,
+    rgba(235, 200, 118, 0.22) 10deg 14deg,
+    transparent 14deg 30deg,
+    rgba(235, 200, 118, 0.16) 30deg 34deg,
+    transparent 34deg 52deg
+  );
+  animation: slowSpin 60s linear infinite;
+}
+
+@keyframes slowSpin {
+  to { transform: translateX(-50%) rotate(360deg); }
+}
+
+.bokeh {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 232, 178, 0.38), transparent 72%);
+  animation: bokehFloat 9s var(--ease-soft) infinite alternate;
+}
+
+.bokeh--1 { top: 14%; left: 10%; }
+.bokeh--2 { bottom: 16%; right: 12%; animation-delay: -4s; }
+
+@keyframes bokehFloat {
+  from { transform: translate3d(0, 0, 0) scale(0.92); opacity: 0.35; }
+  to { transform: translate3d(14px, -16px, 0) scale(1.12); opacity: 0.78; }
+}
+
+/* Reduced Motion Accessibility Mode */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.05s !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-anim] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  .gold-line {
+    width: 110px !important;
+  }
+}
+
+html[data-reduced-motion='true'] *,
+html[data-reduced-motion='true'] *::before,
+html[data-reduced-motion='true'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.08s !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-reduced-motion='true'] [data-anim] {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+}
+
+html[data-reduced-motion='true'] .gold-line {
+  width: 110px !important;
+}

@@ -1,0 +1,41 @@
+:root {
+  /* Golden Mandap & Royal Ceremony Palette */
+  --bg-peach-outer: #2c070d;
+  --bg-peach-mid: #fbf0de;
+  --bg-peach-soft: #fff8ec;
+  --bg-cream-card: #fffaf0;
+  --bg-ivory-soft: #f8ebd4;
+
+  --burgundy-velvet-dark: #1d0307;
+  --burgundy-deep: #3d060e;
+  --burgundy-primary: #6b0f1a;
+  --burgundy-rich: #941b2a;
+  --burgundy-soft: rgba(107, 15, 26, 0.1);
+
+  --gold-antique: #946522;
+  --gold-primary: #d19e43;
+  --gold-champagne: #f5d88f;
+  --gold-ivory: #fff7dc;
+  --gold-border: rgba(209, 158, 67, 0.56);
+
+  --mehendi-sage: #245730;
+  --mehendi-tint: #eef5e8;
+  --haldi-marigold: #e89614;
+  --haldi-tint: #fff7da;
+  --sangeet-wine: #5e103b;
+  --sangeet-tint: #2a071d;
+
+  --text-ink: #3c241b;
+  --text-muted: #76533e;
+  --text-ivory: #fff6e5;
+  --text-champagne: #f4d692;
+
+  --font-script: 'Great Vibes', 'Brush Script MT', cursive;
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-soft: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --shadow-card: 0 18px 44px rgba(52, 12, 10, 0.16);
+  --shadow-velvet: 0 24px 64px rgba(15, 2, 4, 0.62);
+}
