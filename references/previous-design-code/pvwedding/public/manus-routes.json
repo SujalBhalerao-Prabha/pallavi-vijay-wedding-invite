@@ -1,8 +1,0 @@
-{
-  "routes": [
-    { "path": "/", "title": "Pallavi & Vijay Wedding Invitation" },
-    { "path": "/invite/:token", "title": "Personal Invitation" },
-    { "path": "/checkin", "title": "QR Check-In Portal" },
-    { "path": "/admin", "title": "Wedding Admin Dashboard" }
-  ]
-}
