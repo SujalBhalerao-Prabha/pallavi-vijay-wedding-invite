@@ -28,15 +28,12 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(235, 208, 142, 0) 0%,
-    rgba(235, 208, 142, 0.26) 25%,
-    rgba(255, 245, 212, 0.34) 50%,
-    rgba(235, 208, 142, 0.22) 78%,
-    rgba(235, 208, 142, 0) 100%
+  background: radial-gradient(
+    ellipse 50% 60% at 50% 50%,
+    rgba(255, 245, 212, 0.28) 0%,
+    rgba(235, 208, 142, 0.14) 48%,
+    rgba(235, 208, 142, 0) 78%
   );
-  filter: blur(36px);
   animation: beamPulse 7.5s var(--ease-soft) infinite;
 }
 
@@ -130,27 +127,19 @@
   width: min(140px, 55%);
 }
 
-/* Metallic Gold Text Shimmer */
+/* Metallic Gold Text (GPU-friendly without continuous background-position repaint) */
 .hero-name-shimmer {
   background: linear-gradient(
     115deg,
     #6a1019 18%,
-    #9f6a29 40%,
-    #74121d 52%,
-    #b67b32 68%,
-    #6a1019 88%
+    #9f6a29 44%,
+    #74121d 60%,
+    #b67b32 82%,
+    #6a1019 96%
   );
-  background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: goldTextShimmer 6.5s linear infinite;
-}
-
-@keyframes goldTextShimmer {
-  to {
-    background-position: 220% center;
-  }
 }
 
 /* Button Hover Light Sweep */
@@ -304,10 +293,10 @@
   position: absolute;
   top: -10%;
   bottom: -10%;
-  left: -30%;
-  width: 24%;
-  transform: skewX(-16deg);
+  left: 0;
+  width: 26%;
   background: linear-gradient(90deg, transparent, rgba(235, 190, 145, 0.24), transparent);
+  transform: translate3d(-130%, 0, 0) skewX(-16deg);
   animation: stagePan 7s var(--ease-soft) infinite;
 }
 
@@ -317,9 +306,22 @@
 }
 
 @keyframes stagePan {
-  0% { left: -30%; }
-  50% { left: 115%; }
-  100% { left: -30%; }
+  0% { transform: translate3d(-130%, 0, 0) skewX(-16deg); }
+  50% { transform: translate3d(440%, 0, 0) skewX(-16deg); }
+  100% { transform: translate3d(-130%, 0, 0) skewX(-16deg); }
+}
+
+/* Pause continuous ambient animations when section is off-screen or tab is hidden */
+.scene-section:not(.is-in-view) *,
+.scene-section:not(.is-in-view) *::before,
+.scene-section:not(.is-in-view) *::after,
+.cover-stage:not(.is-in-view) *,
+.cover-stage:not(.is-in-view) *::before,
+.cover-stage:not(.is-in-view) *::after,
+html[data-page-hidden='true'] *,
+html[data-page-hidden='true'] *::before,
+html[data-page-hidden='true'] *::after {
+  animation-play-state: paused !important;
 }
 
 .divine-rays {

@@ -8,7 +8,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(24px, 4vh, 48px) 16px clamp(28px, 4.5vh, 52px);
+  padding: max(24px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   overflow: hidden;
   background: radial-gradient(
     ellipse at 50% 44%,
@@ -17,6 +17,18 @@
     #190205 100%
   );
   color: var(--text-ivory);
+}
+
+.cover-lang-bar {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 30;
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 2px;
+  background: rgba(24, 3, 6, 0.72);
+  border: 1px solid rgba(235, 208, 142, 0.45);
 }
 
 .cover-velvet-vignette {
@@ -1558,10 +1570,10 @@
 .cover-mandap-actions {
   position: absolute;
   left: 50%;
-  bottom: clamp(14px, 2.5vh, 26px);
+  bottom: max(14px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 25;
-  width: min(520px, 92vw);
+  width: min(520px, 94vw);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1577,15 +1589,17 @@
 .cover-prompt-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-height: 44px;
   gap: 10px;
-  padding: 11px 26px;
+  padding: 11px 24px;
   border-radius: 999px;
   border: 1px solid rgba(242, 208, 134, 0.65);
   background: rgba(28, 3, 7, 0.74);
   color: var(--gold-champagne);
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 1.05rem;
+  font-size: clamp(0.96rem, 3.2vw, 1.05rem);
   cursor: pointer;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   transition: transform 0.3s var(--ease), border-color 0.3s, background 0.3s;
@@ -1639,19 +1653,25 @@
 .btn-gold-shimmer {
   display: inline-flex;
   align-items: center;
-  padding: 11px 26px;
+  justify-content: center;
+  min-height: 44px;
+  padding: 11px 22px;
   border-radius: 999px;
   background: linear-gradient(135deg, #f5e2ae 0%, #c89b4f 52%, #e9ca84 100%);
   color: #3a060c;
   font-family: var(--font-serif);
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-decoration: none;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48);
 }
 
 .btn-ghost-burgundy {
-  padding: 10px 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
   border-radius: 999px;
   border: 1px solid rgba(235, 208, 142, 0.55);
   background: rgba(26, 3, 6, 0.78);
@@ -1663,7 +1683,68 @@
   transition: background 0.25s, border-color 0.25s;
 }
 
+@media (max-width: 374px) {
+  .env3d-card-names {
+    font-size: 1.15rem;
+  }
+
+  .env3d-card-border {
+    padding: 8px 10px 36%;
+  }
+
+  .mandap-welcome-title {
+    font-size: 1.72rem;
+  }
+}
+
 .btn-ghost-burgundy:hover {
   background: rgba(94, 12, 22, 0.88);
   border-color: var(--gold-ivory);
+}
+
+/* Mobile GPU & Compositing Optimizations (Preserve luxury visuals with lighter shaders) */
+@media (max-width: 767px) {
+  .royal-overhead-glow {
+    filter: none;
+  }
+
+  .royal-hanging-item {
+    filter: none;
+  }
+
+  .royal-dof-floral {
+    filter: blur(2px) brightness(0.86);
+    opacity: 0.65;
+  }
+
+  .royal-dof-floral--bottom-left,
+  .royal-dof-floral--bottom-right {
+    filter: blur(3px) brightness(0.82);
+  }
+
+  .sunlight-rays-broad {
+    filter: blur(5px);
+  }
+
+  .sunlight-rays-narrow {
+    filter: blur(2px);
+  }
+
+  .sunlight-beam {
+    filter: blur(12px);
+  }
+
+  .sunlight-bloom,
+  .sunlight-rays-svg,
+  .sunlight-beam,
+  .sunlight-flare-core,
+  .mandap-shimmer-dot,
+  .mandap-canopy-glint {
+    mix-blend-mode: normal;
+  }
+
+  .mandap-welcome-overlay,
+  .btn-ghost-burgundy {
+    backdrop-filter: none;
+  }
 }

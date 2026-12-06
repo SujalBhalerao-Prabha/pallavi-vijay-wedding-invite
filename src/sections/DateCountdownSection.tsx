@@ -4,6 +4,7 @@ import { GlowingCandlesSvg } from '../assets/WeddingIllustrations';
 import { Dust } from '../components/Dust';
 import type { WeddingDateDetails } from '../data/weddingData';
 import { useCountdown } from '../hooks/useCountdown';
+import { useI18n } from '../i18n/I18nContext';
 
 interface DateCountdownSectionProps {
   weddingDate: WeddingDateDetails;
@@ -43,22 +44,27 @@ function CountdownUnit({
 }
 
 /**
- * Section 5: Deep burgundy satin/velvet live countdown to 10 February 2027
- * matching reference-video2 (frames 00:16-00:18), with layered flowing silk,
- * glowing candles, golden motes, and lift-and-settle tabular numbers.
+ * Section 5: Deep burgundy velvet live countdown anchored to 10 February 2027
+ * in the wedding venue's timezone (IST UTC+05:30), without spamming screen readers
+ * every second.
  */
 export const DateCountdownSection: React.FC<DateCountdownSectionProps> = ({
   weddingDate,
   reducedMotion,
 }) => {
-  const remaining = useCountdown(weddingDate.isoDate);
+  const { t } = useI18n();
+  const remaining = useCountdown(
+    weddingDate.isoDate,
+    weddingDate.ceremonyStartTime24h,
+    weddingDate.venueTimezoneOffset,
+  );
 
   return (
     <section
       id="wedding-date"
       className="scene-section scene-burgundy-velvet countdown-velvet-scene"
       data-scene
-      aria-label="Live Wedding Countdown to 10 February 2027"
+      aria-label={t('countdown.heading')}
     >
       <div className="velvet-silk-waves" aria-hidden="true" />
       <div className="velvet-sheen-sweep" aria-hidden="true" />
@@ -68,11 +74,11 @@ export const DateCountdownSection: React.FC<DateCountdownSectionProps> = ({
 
       <div className="countdown-velvet-inner">
         <p className="countdown-eyebrow" data-anim>
-          {weddingDate.weekday} &bull; {weddingDate.formattedDate}
+          {t('countdown.dateLine')}
         </p>
 
         <h2 className="countdown-script-heading" data-anim data-delay="1">
-          {weddingDate.countdownHeading}
+          {t('countdown.heading')}
         </h2>
 
         <div
@@ -80,19 +86,25 @@ export const DateCountdownSection: React.FC<DateCountdownSectionProps> = ({
           data-anim="zoom"
           data-delay="2"
           role="timer"
-          aria-live="polite"
+          aria-live="off"
+          aria-label={`${remaining.days} ${t('countdown.days')}, ${remaining.hours} ${t('countdown.hours')}, ${remaining.minutes} ${t('countdown.minutes')}`}
         >
-          <CountdownUnit value={remaining.days} label="Days" />
+          <CountdownUnit value={remaining.days} label={t('countdown.days')} />
           <span className="velvet-cd-colon" aria-hidden="true">:</span>
-          <CountdownUnit value={remaining.hours} label="Hours" />
+          <CountdownUnit value={remaining.hours} label={t('countdown.hours')} />
           <span className="velvet-cd-colon" aria-hidden="true">:</span>
-          <CountdownUnit value={remaining.minutes} label="Minutes" />
+          <CountdownUnit value={remaining.minutes} label={t('countdown.minutes')} />
           <span className="velvet-cd-colon" aria-hidden="true">:</span>
-          <CountdownUnit value={remaining.seconds} label="Seconds" />
+          <CountdownUnit value={remaining.seconds} label={t('countdown.seconds')} />
         </div>
 
         <p className="countdown-time-note" data-anim data-delay="3">
-          {weddingDate.timePlaceholder}
+          {t('countdown.timezoneNote')}
+        </p>
+        <p className="countdown-time-subnote" data-anim data-delay="3">
+          {weddingDate.ceremonyStartTime24h
+            ? `${weddingDate.ceremonyStartTime24h} ${weddingDate.venueTimezoneLabel}`
+            : t('countdown.timePendingNote')}
         </p>
 
         <div className="countdown-candles-corner" data-anim data-delay="3">
@@ -100,7 +112,6 @@ export const DateCountdownSection: React.FC<DateCountdownSectionProps> = ({
         </div>
       </div>
 
-      {/* Flowing champagne satin wave transition into Venue / Events */}
       <div className="satin-wave-transition" aria-hidden="true" />
     </section>
   );

@@ -29,6 +29,9 @@ export interface CoupleDetails {
 
 export interface WeddingDateDetails {
   isoDate: string;
+  ceremonyStartTime24h: string | null;
+  venueTimezoneOffset: string;
+  venueTimezoneLabel: string;
   weekday: string;
   month: string;
   day: string;
@@ -64,11 +67,15 @@ export interface CeremonyDetails {
 
 export interface VenueDetails {
   sectionTitle: string;
+  isVenueConfirmed: boolean;
   venueNamePlaceholder: string;
   dateLabel: string;
   timePlaceholder: string;
   addressLine1Placeholder: string;
   addressLine2Placeholder: string;
+  googleMapsUrl?: string;
+  directionsUrl?: string;
+  coordinates?: { lat: number; lng: number };
   viewLocationLabel: string;
   getDirectionsLabel: string;
   mapPreviewNote: string;
@@ -181,6 +188,9 @@ export const weddingData: WeddingDataSchema = {
 
   weddingDate: {
     isoDate: '2027-02-10',
+    ceremonyStartTime24h: null,
+    venueTimezoneOffset: '+05:30',
+    venueTimezoneLabel: 'IST (UTC+05:30)',
     weekday: 'Wednesday',
     month: 'February',
     day: '10',
@@ -264,6 +274,7 @@ export const weddingData: WeddingDataSchema = {
 
   venue: {
     sectionTitle: 'Location',
+    isVenueConfirmed: false,
     venueNamePlaceholder: 'Venue Name to be Confirmed',
     dateLabel: 'Wednesday, 10 February 2027',
     timePlaceholder: 'Time to be confirmed',

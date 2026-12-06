@@ -18,19 +18,20 @@ export function useScrollProgress(
 ): void {
   useEffect(() => {
     if (!enabled) return;
-    let ticking = false;
+    let rafId = 0;
 
     const frame = () => {
+      rafId = 0;
       const reduced = prefersReducedMotion();
       const doc = document.documentElement;
       const max = doc.scrollHeight - doc.clientHeight;
       const y = window.scrollY || 0;
 
       if (progress.current) {
-        progress.current.style.width = `${max > 0 ? Math.min(100, (y / max) * 100) : 0}%`;
+        progress.current.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
       }
       if (topbar.current) {
-        topbar.current.classList.toggle('show', y > 160);
+        topbar.current.classList.toggle('show', y > 140);
         topbar.current.classList.toggle('solid', y > window.innerHeight * 0.6);
       }
       if (heroLayer?.current && !reduced && y < window.innerHeight * 1.4) {
@@ -38,22 +39,21 @@ export function useScrollProgress(
       } else if (heroLayer?.current && reduced) {
         heroLayer.current.style.transform = 'none';
       }
-      ticking = false;
     };
 
     const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(frame);
+      if (rafId) return;
+      rafId = requestAnimationFrame(frame);
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
-    frame();
+    rafId = requestAnimationFrame(frame);
 
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
     };
   }, [enabled, progress, topbar, heroLayer]);
 }

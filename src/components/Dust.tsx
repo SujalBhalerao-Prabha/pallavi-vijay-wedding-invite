@@ -9,8 +9,8 @@ interface DustProps {
 }
 
 /**
- * Slow-rising golden motes ported from the previous design system.
- * Pure CSS transform/opacity animation; never captures pointer events.
+ * Slow-rising golden motes with reduced density on mobile devices
+ * and automatic pausing when the parent scene is off-screen.
  */
 export const Dust: React.FC<DustProps> = ({
   count = 22,
@@ -19,7 +19,12 @@ export const Dust: React.FC<DustProps> = ({
 }) => {
   const motes = useMemo(() => {
     if (reducedMotion || prefersReducedMotion()) return [];
-    return Array.from({ length: count }, (_, i) => {
+    const isMobile =
+      typeof window !== 'undefined' &&
+      (window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches);
+    const effectiveCount = isMobile ? Math.max(6, Math.round(count * 0.45)) : count;
+
+    return Array.from({ length: effectiveCount }, (_, i) => {
       const size = 1.4 + ((i * 7) % 10) * 0.22;
       const left = ((i * 37 + 11) % 96) + 2;
       const top = 85 + ((i * 19) % 35);

@@ -1,0 +1,123 @@
+{
+  "nextGuestSeq": 1024,
+  "guests": [],
+  "whatsappMessages": [],
+  "whatsappCampaigns": [],
+  "whatsappTemplates": [
+    {
+      "id": "tpl-1",
+      "templateName": "wedding_invitation",
+      "category": "UTILITY",
+      "language": "en",
+      "bodyText": "Hello {{guest_name}} ❤️\nWe are delighted to invite you to celebrate the wedding of Pallavi & Vijay.\nWedding Date: 10 February 2027\nYour presence would make our celebration even more special.\nView your personal wedding invitation:\n{{invitation_url}}\nWith love,\nPallavi & Vijay Family.",
+      "approvalStatus": "APPROVED"
+    },
+    {
+      "id": "tpl-2",
+      "templateName": "wedding_invitation_mr",
+      "category": "UTILITY",
+      "language": "mr",
+      "bodyText": "सप्रेम नमस्कार {{guest_name}} ❤️\nआमच्या कुटुंबीयांच्या आशीर्वादाने पल्लवी आणि विजय यांच्या शुभविवाह सोहळ्यास आपणास सादर निमंत्रण.\nविवाह दिनांक: १० फेब्रुवारी २०२७\nआपले वैयक्तिक निमंत्रण पहा:\n{{invitation_url}}\nस्नेहपूर्वक,\nगडाळे आणि लांडगे परिवार.",
+      "approvalStatus": "APPROVED"
+    },
+    {
+      "id": "tpl-3",
+      "templateName": "rsvp_confirmation",
+      "category": "UTILITY",
+      "language": "en",
+      "bodyText": "Dear {{guest_name}}, thank you for confirming your RSVP for Pallavi & Vijay's Wedding (10 February 2027). Your digital entry pass & QR code are available at {{invitation_url}}.",
+      "approvalStatus": "APPROVED"
+    },
+    {
+      "id": "tpl-4",
+      "templateName": "wedding_reminder",
+      "category": "UTILITY",
+      "language": "en",
+      "bodyText": "Warm reminder {{guest_name}} ✨ We look forward to welcoming you to Pallavi & Vijay's wedding celebrations on 10 February 2027. Keep your QR code handy: {{invitation_url}}",
+      "approvalStatus": "APPROVED"
+    },
+    {
+      "id": "tpl-5",
+      "templateName": "wedding_thank_you",
+      "category": "UTILITY",
+      "language": "en",
+      "bodyText": "Dear {{guest_name}}, thank you from the bottom of our hearts for blessing Pallavi & Vijay with your presence and warm wishes. — The Gadale & Landge Families",
+      "approvalStatus": "APPROVED"
+    }
+  ],
+  "checkins": [],
+  "auditLogs": [],
+  "eventSchedules": [
+    {
+      "key": "haldi",
+      "titleEn": "Haldi",
+      "titleMr": "हळद",
+      "date": "8 February 2027",
+      "time": "10:00 AM Onwards",
+      "venue": "",
+      "mapUrl": "",
+      "dressCodeEn": "Shades of Marigold Yellow & Ivory",
+      "dressCodeMr": "पिवळा आणि आयव्हरी पारंपरिक पोशाख"
+    },
+    {
+      "key": "mehndi",
+      "titleEn": "Mehndi",
+      "titleMr": "मेहंदी",
+      "date": "8 February 2027",
+      "time": "4:30 PM Onwards",
+      "venue": "",
+      "mapUrl": "",
+      "dressCodeEn": "Emerald Green & Festive Gold",
+      "dressCodeMr": "हिरवा आणि सोनेरी उत्सवी पोशाख"
+    },
+    {
+      "key": "sangeet",
+      "titleEn": "Sangeet",
+      "titleMr": "संगीत",
+      "date": "9 February 2027",
+      "time": "7:00 PM Onwards",
+      "venue": "",
+      "mapUrl": "",
+      "dressCodeEn": "Royal Indo-Western & Shimmer",
+      "dressCodeMr": "इंडो-वेस्टर्न आणि शाही पोशाख"
+    },
+    {
+      "key": "reception",
+      "titleEn": "Reception",
+      "titleMr": "स्वागत समारंभ",
+      "date": "9 February 2027",
+      "time": "8:30 PM Onwards",
+      "venue": "",
+      "mapUrl": "",
+      "dressCodeEn": "Black Tie / Royal Evening Ethnic",
+      "dressCodeMr": "शाही संध्याकाळचा पारंपरिक पोशाख"
+    },
+    {
+      "key": "vivah",
+      "titleEn": "Vivah Sohala",
+      "titleMr": "विवाह सोहळा",
+      "date": "10 February 2027",
+      "time": "11:45 AM (Shubh Muhurtham)",
+      "venue": "",
+      "mapUrl": "",
+      "dressCodeEn": "Traditional Paithani, Silk Sarees & Sherwani",
+      "dressCodeMr": "पारंपरिक पैठणी, रेशमी साडी आणि शेरवानी"
+    }
+  ],
+  "venueConfig": {
+    "nameEn": "",
+    "nameMr": "",
+    "addressEn": "",
+    "addressMr": "",
+    "mapUrl": "",
+    "rsvpDeadline": "2027-02-01"
+  },
+  "aiSettings": {
+    "enabled": true,
+    "assistantNameEn": "Pallavi & Vijay Wedding Assistant",
+    "assistantNameMr": "पल्लवी आणि विजय विवाह सहाय्यक",
+    "strictGroundedMode": true,
+    "welcomePromptEn": "Namaste! I am the Pallavi & Vijay Wedding Assistant. Ask me about the wedding date (10 February 2027), ceremonies, dress codes, RSVP, or your digital invitation.",
+    "welcomePromptMr": "नमस्कार! मी पल्लवी आणि विजय विवाह सहाय्यक आहे. आपण मला विवाहाची तारीख (१० फेब्रुवारी २०२७), कार्यक्रम, ड्रेस कोड किंवा उपस्थिती (RSVP) बद्दल विचारू शकता."
+  }
+}

@@ -105,25 +105,15 @@ export const WaxSeal: React.FC<WaxSealProps> = ({
           opacity="0.72"
         />
 
-        {/* Embossed Monogram */}
-        <text
-          x="60.5"
-          y="67.5"
-          textAnchor="middle"
-          fontFamily="'Great Vibes', cursive"
-          fontSize="24"
-          fill="#FFF9E6"
-          opacity="0.78"
-        >
-          {monogram}
-        </text>
+        {/* Embossed Monogram (single text node matching aria-label) */}
         <text
           x="60"
-          y="66.5"
+          y="67"
           textAnchor="middle"
           fontFamily="'Great Vibes', cursive"
           fontSize="24"
           fill="#633A0B"
+          style={{ textShadow: '0 1px 0 rgba(255, 249, 230, 0.78)' }}
         >
           {monogram}
         </text>

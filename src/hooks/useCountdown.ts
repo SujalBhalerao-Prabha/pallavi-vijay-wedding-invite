@@ -21,16 +21,47 @@ function compute(targetMs: number): Remaining {
 }
 
 /**
- * Live second-by-second countdown hook targeting the confirmed wedding date.
+ * Live countdown hook anchored to the wedding venue's timezone (IST UTC+05:30)
+ * and supporting an explicit ceremony start time when confirmed.
  */
-export function useCountdown(isoDate: string): Remaining {
-  const targetMs = new Date(`${isoDate}T00:00:00`).getTime();
+export function useCountdown(
+  isoDate: string,
+  ceremonyStartTime24h?: string | null,
+  timezoneOffset = '+05:30',
+): Remaining {
+  const timePart = ceremonyStartTime24h && /^\d{2}:\d{2}(:\d{2})?$/.test(ceremonyStartTime24h)
+    ? ceremonyStartTime24h.length === 5
+      ? `${ceremonyStartTime24h}:00`
+      : ceremonyStartTime24h
+    : '00:00:00';
+
+  const targetMs = new Date(`${isoDate}T${timePart}${timezoneOffset}`).getTime();
   const [remaining, setRemaining] = useState<Remaining>(() => compute(targetMs));
 
   useEffect(() => {
     setRemaining(compute(targetMs));
-    const id = window.setInterval(() => setRemaining(compute(targetMs)), 1000);
-    return () => window.clearInterval(id);
+    let id = 0;
+
+    const start = () => {
+      if (id) return;
+      id = window.setInterval(() => {
+        if (!document.hidden) setRemaining(compute(targetMs));
+      }, 1000);
+    };
+
+    const onVis = () => {
+      if (!document.hidden) {
+        setRemaining(compute(targetMs));
+      }
+    };
+
+    start();
+    document.addEventListener('visibilitychange', onVis);
+
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', onVis);
+    };
   }, [targetMs]);
 
   return remaining;

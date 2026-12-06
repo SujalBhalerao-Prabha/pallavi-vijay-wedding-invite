@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { GoldenBeam } from './components/GoldenBeam';
 import { ScrollChrome } from './components/ScrollChrome';
-import { weddingData } from './data/weddingData';
+import { weddingData, type GuestInvitationRecord } from './data/weddingData';
 import { useSceneObserver } from './hooks/useSceneObserver';
 import { useScrollProgress } from './hooks/useScrollProgress';
+import { fetchGuestByToken, resolveGuestFromUrl } from './lib/guestInvite';
 import { prefersReducedMotion } from './lib/utils';
 import { CeremoniesSection } from './sections/CeremoniesSection';
 import {
@@ -28,12 +29,50 @@ export const App: React.FC = () => {
       : false,
   );
 
+  const [initialResolved] = useState(() =>
+    resolveGuestFromUrl(weddingData.sampleGuestInvitation),
+  );
+  const [activeGuest, setActiveGuest] = useState<GuestInvitationRecord>(
+    initialResolved.guest,
+  );
+  const [isPersonalizedFromUrl, setIsPersonalizedFromUrl] = useState<boolean>(
+    initialResolved.isPersonalizedFromUrl,
+  );
+  const [showAllCeremonies, setShowAllCeremonies] = useState<boolean>(false);
+
   const progressRef = useRef<HTMLDivElement | null>(null);
   const topbarRef = useRef<HTMLDivElement | null>(null);
   const timersRef = useRef<number[]>([]);
+  const openingLockRef = useRef(false);
 
   useSceneObserver(true);
   useScrollProgress({ progress: progressRef, topbar: topbarRef }, true);
+
+  // Sync system prefers-reduced-motion changes dynamically
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Optional backend guest resolution when VITE_GUEST_API_URL is configured
+  useEffect(() => {
+    if (!initialResolved.isPersonalizedFromUrl) return;
+    let active = true;
+    fetchGuestByToken(
+      initialResolved.guest.inviteToken,
+      initialResolved.guest,
+    ).then((remote) => {
+      if (active && remote) {
+        setActiveGuest(remote);
+        setIsPersonalizedFromUrl(true);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [initialResolved]);
 
   const clearSequenceTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -47,7 +86,8 @@ export const App: React.FC = () => {
   useEffect(() => clearSequenceTimers, [clearSequenceTimers]);
 
   const handleTriggerOpen = useCallback(() => {
-    if (envelopePhase !== 'sealed') return;
+    if (envelopePhase !== 'sealed' || openingLockRef.current) return;
+    openingLockRef.current = true;
     clearSequenceTimers();
 
     if (reducedMotion || prefersReducedMotion()) {
@@ -55,49 +95,29 @@ export const App: React.FC = () => {
       return;
     }
 
-    // Scene 2a (0.0s - 0.75s): Wax seal ignites, radial golden light & sparks emerge
     setEnvelopePhase('igniting');
 
-    // Scene 2b (0.75s - 1.55s): Wax seal fractures & releases; top flap unlatches
     timersRef.current.push(
-      window.setTimeout(() => {
-        setEnvelopePhase('releasing');
-      }, 750),
-    );
-
-    // Scene 3 (1.55s - 2.8s): 3D envelope opens backward, side flaps flex, interior gold illuminates
-    timersRef.current.push(
-      window.setTimeout(() => {
-        setEnvelopePhase('unfolding');
-      }, 1550),
-    );
-
-    // Scene 4 (2.8s - 4.65s): Champagne card emerges smoothly showing PALLAVI & VIJAY
-    timersRef.current.push(
-      window.setTimeout(() => {
-        setEnvelopePhase('emerging');
-      }, 2800),
-    );
-
-    // Scene 5 (4.65s - 6.95s): Volumetric sunlight beams, card dissolves into gold particles, petals sweep camera
-    timersRef.current.push(
-      window.setTimeout(() => {
-        setEnvelopePhase('sunburst');
-      }, 4650),
-    );
-
-    // Scene 6 (6.95s+): Complete Golden Mandap reveal with gentle ambient motion & welcome text
-    timersRef.current.push(
-      window.setTimeout(() => {
-        setEnvelopePhase('illuminated');
-      }, 6950),
+      window.setTimeout(() => setEnvelopePhase('releasing'), 750),
+      window.setTimeout(() => setEnvelopePhase('unfolding'), 1550),
+      window.setTimeout(() => setEnvelopePhase('emerging'), 2800),
+      window.setTimeout(() => setEnvelopePhase('sunburst'), 4650),
+      window.setTimeout(() => setEnvelopePhase('illuminated'), 6950),
     );
   }, [envelopePhase, clearSequenceTimers, reducedMotion]);
 
   const handleReplayEnvelope = useCallback(() => {
     clearSequenceTimers();
+    openingLockRef.current = false;
     setEnvelopePhase('sealed');
   }, [clearSequenceTimers]);
+
+  const visibleCeremonies =
+    isPersonalizedFromUrl && !showAllCeremonies
+      ? weddingData.ceremonies.filter((c) =>
+          activeGuest.invitedCeremonyIds.includes(c.id),
+        )
+      : weddingData.ceremonies;
 
   return (
     <div className="invitation-page">
@@ -109,7 +129,6 @@ export const App: React.FC = () => {
       <ScrollChrome
         progressRef={progressRef}
         topbarRef={topbarRef}
-        monogram={weddingData.couple.monogram}
         reducedMotion={reducedMotion}
         onToggleReducedMotion={() => setReducedMotion((prev) => !prev)}
         onReplayEnvelope={handleReplayEnvelope}
@@ -118,7 +137,6 @@ export const App: React.FC = () => {
       <main className="invitation-main">
         <CoverEnvelopeSection
           couple={weddingData.couple}
-          weddingDateText={weddingData.weddingDate.formattedDate}
           phase={envelopePhase}
           onTriggerOpen={handleTriggerOpen}
           onReplay={handleReplayEnvelope}
@@ -127,17 +145,13 @@ export const App: React.FC = () => {
 
         <HeroIntroductionSection
           couple={weddingData.couple}
-          weddingDateFormatted={weddingData.weddingDate.formattedDate}
           envelopeOpened={
             envelopePhase === 'sunburst' || envelopePhase === 'illuminated'
           }
           reducedMotion={reducedMotion}
         />
 
-        <WelcomeLetterSection
-          letter={weddingData.welcomeLetter}
-          couple={weddingData.couple}
-        />
+        <WelcomeLetterSection />
 
         <ScratchCardSection
           weddingDate={weddingData.weddingDate}
@@ -149,23 +163,32 @@ export const App: React.FC = () => {
           reducedMotion={reducedMotion}
         />
 
-        <EventTimelineSection ceremonies={weddingData.ceremonies} />
+        <EventTimelineSection ceremonies={visibleCeremonies} />
 
-        <CeremoniesSection ceremonies={weddingData.ceremonies} />
+        <CeremoniesSection
+          ceremonies={visibleCeremonies}
+          isFilteredByGuest={isPersonalizedFromUrl && !showAllCeremonies}
+          hasMoreCeremonies={
+            isPersonalizedFromUrl &&
+            visibleCeremonies.length < weddingData.ceremonies.length
+          }
+          onShowAllCeremonies={() => setShowAllCeremonies(true)}
+        />
 
-        <LocationSection venue={weddingData.venue} />
+        <LocationSection venue={weddingData.venue} weddingDate={weddingData.weddingDate} />
 
         <DressCodeSection dressCode={weddingData.dressCode} />
 
         <PersonalizedInviteSection
           template={weddingData.personalInvitationTemplate}
-          sampleGuest={weddingData.sampleGuestInvitation}
+          activeGuest={activeGuest}
+          isPersonalizedFromUrl={isPersonalizedFromUrl}
+          inviteUrl={initialResolved.inviteUrl}
           ceremonies={weddingData.ceremonies}
         />
 
         <RsvpSection
-          rsvp={weddingData.rsvp}
-          couple={weddingData.couple}
+          activeGuest={activeGuest}
           reducedMotion={reducedMotion}
         />
       </main>

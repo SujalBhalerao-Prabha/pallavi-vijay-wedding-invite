@@ -8,25 +8,24 @@ import { Dust } from '../components/Dust';
 import { GoldenMandapScene } from '../components/MandapEnvironments';
 import type { CoupleDetails } from '../data/weddingData';
 import { useParallax } from '../hooks/useParallax';
+import { useI18n } from '../i18n/I18nContext';
 
 interface HeroIntroductionSectionProps {
   couple: CoupleDetails;
-  weddingDateFormatted: string;
   envelopeOpened: boolean;
   reducedMotion: boolean;
 }
 
 /**
- * Section 2: Champagne & cream hero invitation card matching reference-video2
- * (frames 00:07-00:10) with draped burgundy silk corners, sparkling chandelier,
- * gold filigree border, staggered couple names, and vector swans fountain artwork.
+ * Section 2: Champagne & cream hero invitation card with draped burgundy corners,
+ * sparkling chandelier, gold filigree border, couple names, and swans fountain artwork.
  */
 export const HeroIntroductionSection: React.FC<HeroIntroductionSectionProps> = ({
   couple,
-  weddingDateFormatted,
   envelopeOpened,
   reducedMotion,
 }) => {
+  const { t } = useI18n();
   const parallaxRef = useRef<HTMLDivElement | null>(null);
   useParallax(parallaxRef, 0.06, !reducedMotion);
 
@@ -35,7 +34,7 @@ export const HeroIntroductionSection: React.FC<HeroIntroductionSectionProps> = (
       id="introduction"
       className={`scene-section scene-mandap-hero${envelopeOpened ? ' is-revealed' : ''}`}
       data-scene
-      aria-label="Pallavi and Vijay Main Invitation"
+      aria-label={`${couple.brideFirstName} and ${couple.groomFirstName} Main Invitation`}
     >
       <div className="hero-mandap-backdrop" ref={parallaxRef} aria-hidden="true">
         <GoldenMandapScene variant="hero" />
@@ -43,7 +42,6 @@ export const HeroIntroductionSection: React.FC<HeroIntroductionSectionProps> = (
       <Dust count={22} reducedMotion={reducedMotion} />
 
       <div className="hero-luxury-card" data-anim="zoom">
-        {/* Draped burgundy velvet valance corners */}
         <div className="velvet-drape velvet-drape--left" aria-hidden="true" />
         <div className="velvet-drape velvet-drape--right" aria-hidden="true" />
 
@@ -56,22 +54,22 @@ export const HeroIntroductionSection: React.FC<HeroIntroductionSectionProps> = (
           </div>
 
           <p className="hero-eyebrow" data-anim data-delay="1">
-            {couple.archHeader}
+            {t('hero.eyebrow')}
           </p>
 
           <h1 className="hero-couple-display" data-anim data-delay="2">
-            <span className="hero-name-shimmer">{couple.brideFirstName}</span>
+            <span className="hero-name-shimmer">{t('cover.bride')}</span>
             <span className="hero-amp-gold">&amp;</span>
-            <span className="hero-name-shimmer">{couple.groomFirstName}</span>
+            <span className="hero-name-shimmer">{t('cover.groom')}</span>
           </h1>
 
           <div className="gold-line" data-anim data-delay="2" aria-hidden="true" />
 
           <p className="hero-confirmed-date" data-anim data-delay="3">
-            {weddingDateFormatted.toUpperCase()}
+            {t('hero.date')}
           </p>
           <p className="hero-invite-subtitle" data-anim data-delay="3">
-            {couple.archSubtitle}
+            {t('hero.subtitle')}
           </p>
 
           <div className="hero-fountain-stage" data-anim="zoom" data-delay="4">
@@ -79,7 +77,7 @@ export const HeroIntroductionSection: React.FC<HeroIntroductionSectionProps> = (
           </div>
 
           <p className="hero-scroll-cue" data-anim data-delay="5">
-            <span>Scroll to explore</span>
+            <span>{t('hero.scrollCue')}</span>
             <i aria-hidden="true" />
           </p>
         </div>

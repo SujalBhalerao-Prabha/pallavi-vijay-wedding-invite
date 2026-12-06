@@ -22,8 +22,10 @@ interface Result {
 }
 
 /**
- * Interactive mouse + touch canvas scratch-off hook ported from the previous design system,
- * styled in brushed metallic champagne gold with gold-leaf flecks and hairline borders.
+ * Interactive mouse + touch canvas scratch-off hook:
+ * - Reuses a single offscreen 56x56 measurement canvas (zero GC allocations per stroke).
+ * - Throttles sparkle particle emissions during fast touch moves.
+ * - Caps mobile canvas DPR at 1.5 for responsive touch scratching.
  */
 export function useScratchReveal({
   stageRef,
@@ -42,6 +44,8 @@ export function useScratchReveal({
   const drawingRef = useRef(false);
   const pointerIdRef = useRef<number | null>(null);
   const lastRef = useRef<{ x: number; y: number } | null>(null);
+  const lastSparkleTimeRef = useRef(0);
+  const offscreenRef = useRef<HTMLCanvasElement | null>(null);
   const dprRef = useRef(1);
   const sizeRef = useRef({ w: 0, h: 0 });
   const burstEngineRef = useRef<BurstEngine | null>(null);
@@ -65,7 +69,6 @@ export function useScratchReveal({
     ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, w, h);
 
-    // Brushed metallic champagne-gold gradient matching the wedding palette
     const g = ctx.createLinearGradient(0, 0, w, h);
     g.addColorStop(0, '#D4AC5E');
     g.addColorStop(0.28, '#F6E1AA');
@@ -75,21 +78,19 @@ export function useScratchReveal({
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
 
-    // Diagonal brushed foil shimmer streaks
     ctx.strokeStyle = 'rgba(255, 250, 232, 0.16)';
     ctx.lineWidth = 1.5;
-    for (let x = -h; x < w + h; x += 9) {
+    for (let x = -h; x < w + h; x += 10) {
       ctx.beginPath();
       ctx.moveTo(x, 0);
       ctx.lineTo(x + h * 0.45, h);
       ctx.stroke();
     }
 
-    // Gold-leaf flecks
-    for (let i = 0; i < 240; i += 1) {
+    for (let i = 0; i < 160; i += 1) {
       const fx = Math.random() * w;
       const fy = Math.random() * h;
-      const r = Math.random() * 1.5 + 0.3;
+      const r = Math.random() * 1.4 + 0.3;
       ctx.fillStyle =
         i % 3 === 0
           ? `rgba(255, 252, 238, ${0.12 + Math.random() * 0.25})`
@@ -99,7 +100,6 @@ export function useScratchReveal({
       ctx.fill();
     }
 
-    // Ornamental hairline inner border + corner brackets
     ctx.strokeStyle = 'rgba(110, 74, 20, 0.46)';
     ctx.lineWidth = 1.2;
     ctx.strokeRect(10.5, 10.5, w - 21, h - 21);
@@ -107,15 +107,15 @@ export function useScratchReveal({
     ctx.strokeRect(15.5, 15.5, w - 31, h - 31);
 
     const { label: lbl, hint: hnt } = textRef.current;
-    const fs = Math.max(24, Math.min(34, w * 0.095));
+    const fs = Math.max(22, Math.min(34, w * 0.095));
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#5E3D0F';
-    ctx.font = `400 ${fs}px "Great Vibes", cursive`;
+    ctx.font = `400 ${fs}px "Great Vibes", "Noto Serif Devanagari", cursive`;
     ctx.fillText(lbl, w / 2, h / 2 - 10);
 
     ctx.fillStyle = 'rgba(94, 61, 15, 0.85)';
-    ctx.font = `italic 500 ${Math.max(13, fs * 0.45)}px "Cormorant Garamond", serif`;
+    ctx.font = `italic 500 ${Math.max(12.5, fs * 0.45)}px "Cormorant Garamond", "Noto Serif Devanagari", serif`;
     ctx.fillText(hnt, w / 2, h / 2 + 24);
   }, [canvasRef]);
 
@@ -132,7 +132,8 @@ export function useScratchReveal({
       return;
     }
 
-    dprRef.current = Math.min(window.devicePixelRatio || 1, 2.5);
+    const isMobile = window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches;
+    dprRef.current = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
     sizeRef.current = { w, h };
 
     canvas.width = Math.round(w * dprRef.current);
@@ -155,7 +156,10 @@ export function useScratchReveal({
     doneRef.current = true;
     setDone(true);
     setPercent(1);
-    if (!prefersReducedMotion()) burstEngineRef.current?.explode();
+    const isMobile = window.innerWidth < 768;
+    if (!prefersReducedMotion()) {
+      burstEngineRef.current?.explode(undefined, undefined, isMobile ? 75 : 140);
+    }
     onRevealRef.current?.();
   }, []);
 
@@ -173,12 +177,17 @@ export function useScratchReveal({
   const measure = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return 0;
-    const s = 56;
-    const off = document.createElement('canvas');
-    off.width = s;
-    off.height = s;
-    const octx = off.getContext('2d');
+    const s = 48;
+    if (!offscreenRef.current) {
+      const off = document.createElement('canvas');
+      off.width = s;
+      off.height = s;
+      offscreenRef.current = off;
+    }
+    const off = offscreenRef.current;
+    const octx = off.getContext('2d', { willReadFrequently: true });
     if (!octx) return 0;
+    octx.clearRect(0, 0, s, s);
     octx.drawImage(canvas, 0, 0, s, s);
     const data = octx.getImageData(0, 0, s, s).data;
     let clear = 0;
@@ -189,12 +198,13 @@ export function useScratchReveal({
   }, [canvasRef]);
 
   const scheduleMeasure = useCallback(() => {
-    window.clearTimeout(checkTimer.current);
+    if (checkTimer.current) return;
     checkTimer.current = window.setTimeout(() => {
+      checkTimer.current = 0;
       const p = measure();
       setPercent(p);
       if (p >= threshold) complete();
-    }, 90);
+    }, 110);
   }, [measure, threshold, complete]);
 
   useEffect(() => {
@@ -204,7 +214,7 @@ export function useScratchReveal({
 
     const reduced = reducedMotionOverride || prefersReducedMotion();
     burstEngineRef.current = createBurstEngine(burst, reduced);
-    resize();
+    const initRaf = requestAnimationFrame(() => resize());
 
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
@@ -222,23 +232,19 @@ export function useScratchReveal({
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      const radius = Math.max(20, Math.min(w, h) * 0.11);
+      const radius = Math.max(20, Math.min(w, h) * 0.115);
       ctx.lineWidth = radius * 2;
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
       ctx.stroke();
 
-      for (let i = 0; i < 4; i += 1) {
-        const t = Math.random();
-        const x = a.x + (b.x - a.x) * t + (Math.random() * 2 - 1) * radius * 1.15;
-        const y = a.y + (b.y - a.y) * t + (Math.random() * 2 - 1) * radius * 1.15;
-        ctx.beginPath();
-        ctx.arc(x, y, Math.random() * radius * 0.42, 0, Math.PI * 2);
-        ctx.fill();
+      const now = performance.now();
+      const dist = Math.hypot(b.x - a.x, b.y - a.y);
+      if (now - lastSparkleTimeRef.current >= 48 && (dist >= 6 || a === b)) {
+        lastSparkleTimeRef.current = now;
+        burstEngineRef.current?.sparkle(b.x * dprRef.current, b.y * dprRef.current);
       }
-
-      burstEngineRef.current?.sparkle(b.x * dprRef.current, b.y * dprRef.current);
     };
 
     const onDown = (e: PointerEvent) => {
@@ -267,7 +273,13 @@ export function useScratchReveal({
       drawingRef.current = false;
       pointerIdRef.current = null;
       lastRef.current = null;
-      if (!doneRef.current) scheduleMeasure();
+      if (!doneRef.current) {
+        window.clearTimeout(checkTimer.current);
+        checkTimer.current = 0;
+        const p = measure();
+        setPercent(p);
+        if (p >= threshold) complete();
+      }
     };
 
     let resizeTimer = 0;
@@ -280,7 +292,7 @@ export function useScratchReveal({
     canvas.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);
-    window.addEventListener('resize', onResize);
+    window.addEventListener('resize', onResize, { passive: true });
 
     return () => {
       canvas.removeEventListener('pointerdown', onDown);
@@ -288,12 +300,13 @@ export function useScratchReveal({
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
       window.removeEventListener('resize', onResize);
+      cancelAnimationFrame(initRaf);
       window.clearTimeout(resizeTimer);
       window.clearTimeout(checkTimer.current);
       burstEngineRef.current?.destroy();
       burstEngineRef.current = null;
     };
-  }, [canvasRef, burstRef, resize, complete, scheduleMeasure, reducedMotionOverride]);
+  }, [canvasRef, burstRef, resize, complete, measure, scheduleMeasure, threshold, reducedMotionOverride]);
 
   useEffect(() => {
     if (!doneRef.current) paintSurface();

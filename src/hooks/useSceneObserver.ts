@@ -1,51 +1,80 @@
 import { useEffect } from 'react';
 
-const SELECTOR = '[data-anim], [data-scene]';
+const REVEAL_SELECTOR = '[data-anim], [data-scene]';
+const VIEWPORT_SELECTOR = '[data-scene], #invitation-cover';
 
 /**
- * Shared IntersectionObserver + MutationObserver for the whole invitation.
- * Adds `.in` once an animated element or scene enters the viewport, then unobserves.
+ * Shared IntersectionObserver + MutationObserver without synchronous layout reflows.
+ * - Uses IntersectionObserver callbacks directly (zero forced getBoundingClientRect() on mount).
+ * - Tracks `.is-in-view` on scene containers so off-screen CSS animations pause automatically.
  */
 export function useSceneObserver(enabled: boolean): void {
   useEffect(() => {
     if (!enabled) return;
 
-    const seen = new WeakSet<Element>();
+    const seenReveal = new WeakSet<Element>();
+    const seenViewport = new WeakSet<Element>();
+    let scanRaf = 0;
 
-    const io = new IntersectionObserver(
+    const revealIo = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
             entry.target.classList.add('in');
-            io.unobserve(entry.target);
+            revealIo.unobserve(entry.target);
           }
         }
       },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+      { rootMargin: '0px 0px -6% 0px', threshold: 0.05 },
+    );
+
+    const viewportIo = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          entry.target.classList.toggle('is-in-view', entry.isIntersecting);
+        }
+      },
+      { rootMargin: '0px', threshold: 0.01 },
     );
 
     const scan = () => {
-      const vh = window.innerHeight || 800;
-      document.querySelectorAll(SELECTOR).forEach((el) => {
-        if (seen.has(el)) return;
-        seen.add(el);
-        const rect = el.getBoundingClientRect();
-        if (rect.top < vh * 0.95) {
-          el.classList.add('in');
-        } else {
-          io.observe(el);
-        }
+      scanRaf = 0;
+      document.querySelectorAll(REVEAL_SELECTOR).forEach((el) => {
+        if (seenReveal.has(el)) return;
+        seenReveal.add(el);
+        revealIo.observe(el);
+      });
+
+      document.querySelectorAll(VIEWPORT_SELECTOR).forEach((el) => {
+        if (seenViewport.has(el)) return;
+        seenViewport.add(el);
+        viewportIo.observe(el);
       });
     };
 
-    scan();
+    const scheduleScan = () => {
+      if (scanRaf) return;
+      scanRaf = requestAnimationFrame(scan);
+    };
 
-    const mo = new MutationObserver(scan);
-    mo.observe(document.body, { childList: true, subtree: true });
+    const onVisibilityChange = () => {
+      document.documentElement.dataset.pageHidden = document.hidden ? 'true' : 'false';
+    };
+
+    scan();
+    onVisibilityChange();
+
+    const mainEl = document.querySelector('main') || document.body;
+    const mo = new MutationObserver(scheduleScan);
+    mo.observe(mainEl, { childList: true, subtree: true });
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
+      if (scanRaf) cancelAnimationFrame(scanRaf);
       mo.disconnect();
-      io.disconnect();
+      revealIo.disconnect();
+      viewportIo.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [enabled]);
 }

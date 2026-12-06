@@ -30,8 +30,8 @@
   --text-ivory: #fff6e5;
   --text-champagne: #f4d692;
 
-  --font-script: 'Great Vibes', 'Brush Script MT', cursive;
-  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-script: 'Great Vibes', 'Noto Serif Devanagari', 'Brush Script MT', cursive;
+  --font-serif: 'Cormorant Garamond', 'Noto Serif Devanagari', Georgia, 'Times New Roman', serif;
 
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-soft: cubic-bezier(0.65, 0, 0.35, 1);
